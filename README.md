@@ -17,4 +17,4 @@ each a filterable table (a filter on every column), with add/edit/delete and imp
 Anyone signed in can add rows; you edit/delete only what you added; an administrator can
 edit/delete anything and amend the change history.
 
-Built for Rashpetco · Developed by Mohamed Badr.
+Built for Rashpetco · Developed by Mahmoud Mohamed.
