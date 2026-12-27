@@ -6,9 +6,10 @@
   try { ar = localStorage.getItem("lang") === "ar"; } catch (e) {}
   var btn = document.createElement("button");
   btn.textContent = ar ? "English" : "عربي";
-  btn.style.cssText = "position:fixed;z-index:999;inset-inline-end:12px;bottom:calc(env(safe-area-inset-bottom) + 76px);padding:8px 14px;border-radius:20px;border:1px solid #888;background:#fff;color:#000";
+  btn.style.cssText = "flex:none;margin:0 6px;padding:5px 10px;border-radius:16px;border:1px solid currentColor;background:transparent;color:inherit;font-size:13px";
   btn.onclick = function () { try { localStorage.setItem("lang", ar ? "en" : "ar"); } catch (e) {} location.reload(); };
-  document.body.appendChild(btn);
+  var bell = document.getElementById("bell-btn");
+  if (bell) bell.parentNode.insertBefore(btn, bell);
   w.APP_AR = ar;
   if (!ar) return;
   var dict = w.I18N.dict, map = {};
