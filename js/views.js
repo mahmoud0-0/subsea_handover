@@ -155,10 +155,10 @@
           '<button class="btn sm" data-nav="next"' + (next ? "" : " disabled") + ">" + esc(t("ho.next")) + " →</button>" +
         "</span></div>" +
       pageHead(h.title || ("Handover " + (h.date || "")),
-        canEdit(h)
+        '<button class="btn sm" data-act="pdf">PDF</button>' + (canEdit(h)
           ? '<button class="btn sm" data-act="edit">' + esc(t("common.edit")) + "</button>" +
             '<button class="btn sm danger" data-act="del">' + esc(t("common.delete")) + "</button>"
-          : "") +
+          : "")) +
       '<div class="card meta-card"><div class="meta-grid">' +
         metaItem(t("ho.date"), h.date ? Fmt.date(h.date) : "—") +
         metaItem(t("ho.preparedBy"), h.preparedBy || "—") +
@@ -183,6 +183,14 @@
         catch (e) { UI.toast(e.message, "err"); } finally { UI.busy(false); }
       });
     }
+    view().querySelector('[data-act="pdf"]').addEventListener("click", function () {
+      var area = document.getElementById("print-area");
+      if (!area) { area = document.createElement("div"); area.id = "print-area"; document.body.appendChild(area); }
+      area.innerHTML = "<h2>" + esc(h.title || "Handover") + "</h2><p>" + esc(t("ho.date")) + ": " + esc(h.date ? Fmt.date(h.date) : "") +
+        "<br>" + esc(t("ho.preparedBy")) + ": " + esc(h.preparedBy || "") + "</p><h3>" + esc(t("ho.activities")) + "</h3><table>" + acts +
+        "</table><h3>" + esc(t("ho.notes")) + "</h3><ol>" + (h.notes || []).map(function (n) { return "<li>" + esc(n).replace(/\n/g, "<br>") + "</li>"; }).join("") + "</ol>";
+      window.print();
+    });
     wireHistory("handover", h);
   }
   function metaItem(label, val) { return '<div class="meta-item"><span class="meta-label">' + esc(label) + "</span><span>" + esc(val) + "</span></div>"; }
