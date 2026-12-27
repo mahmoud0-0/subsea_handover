@@ -697,6 +697,9 @@
   }
   function notifLine(n) {
     var who = (n.actor && n.actor.name) || t("common.someone");
+    if (global.APP_AR) {
+      return who + " " + ({ handover: "أضاف تسليماً", handover_edit: "عدّل تسليماً", register_add: "أضاف عنصراً في السجل", register_edit: "عدّل عنصراً في السجل", "import": "استورد بيانات" }[n.type] || "أجرى تغييراً");
+    }
     switch (n.type) {
       case "handover": return who + " added a handover";
       case "handover_edit": return who + " updated a handover";
