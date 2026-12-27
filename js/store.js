@@ -316,7 +316,7 @@
       };
     });
   }
-  async function markAllRead() { must(await sb.rpc("mark_all_read"), "mark read"); }
+   async function markAllRead() { must(await sb.rpc("mark_all_read"), "mark read"); await loadMe(); }
 
   /* ---------------------------------------------------------------- push */
 
