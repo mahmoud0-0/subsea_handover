@@ -296,3 +296,11 @@ body.search-open .topbar-brand{display:none}
   .brand-org{display:none}
   .user-chip-name{display:none}
 }
+
+#print-area { display: none; }
+@media print {
+  body > * { display: none !important; }
+  body > #print-area { display: block !important; color: #000; background: #fff; }
+  #print-area td { border: 1px solid #999; padding: 4px 8px; vertical-align: top; }
+  #print-area table { border-collapse: collapse; width: 100%; }
+}
