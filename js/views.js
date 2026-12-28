@@ -21,6 +21,7 @@
     var p = String(name || "").trim().split(/\s+/);
     return ((p[0] || "")[0] || "?").toUpperCase() + (p.length > 1 ? (p[p.length - 1][0] || "").toUpperCase() : "");
   }
+  function canEditRegisters() { return S.isAdmin() || !!(S.me() && S.me().canRegisters); }
   function canEdit(row) { return S.isAdmin() || (row.createdBy && S.me() && row.createdBy.id === S.me().id); }
   function pageHead(title, actionsHtml) {
     return '<div class="page-head"><div><h1>' + esc(title) + "</h1></div>" +
@@ -379,7 +380,7 @@
       pageHead(d.title,
         '<button class="btn sm" data-act="export">' + esc(t("reg.export")) + "</button>" +
         '<button class="btn sm" data-act="import">' + esc(t("reg.import")) + "</button>" +
-        '<button class="btn sm primary" data-act="add">' + esc(t("reg.add")) + "</button>") +
+        (canEditRegisters() ? '<button class="btn sm primary" data-act="add">' + esc(t("reg.add")) + "</button>" : "")) +
       '<p class="small faint reg-desc">' + esc(d.desc) + "</p>" +
       '<div class="toolbar wrap">' +
         '<input type="search" class="input grow" id="reg-q" placeholder="' + esc(t("reg.search")) + '" value="' + esc(st.q) + '">' +
@@ -392,7 +393,8 @@
       '<div class="card table-card" id="reg-table-wrap"></div>'
     );
     draw();
-    view().querySelector('[data-act="add"]').addEventListener("click", function () { itemForm(reg, "new"); });
+    var addBtn = view().querySelector('[data-act="add"]');
+    if (addBtn) addBtn.addEventListener("click", function () { itemForm(reg, "new"); });
     view().querySelector('[data-act="export"]').addEventListener("click", function () { exportRegister(reg); });
     view().querySelector('[data-act="import"]').addEventListener("click", function () { go("register/" + reg + "/import"); });
     var qb = document.getElementById("reg-q");
@@ -448,7 +450,7 @@
     var d = REG.defs[reg];
     var item = await S.getItem(id);
     if (!item) { return; }
-    var editable = canEdit(item);
+    var editable = canEditRegisters();
     var rowsHtml = d.cols.map(function (c) {
       var v = item.data[c.key] || "";
       if (c.type === "cond" && v) { v = '<span class="cond" style="background:' + (REG.CONDITION_COLORS[v] || "#999") + '">' + esc(v) + "</span>"; }
@@ -461,7 +463,7 @@
       '<div class="kv-list">' + rowsHtml + "</div>" +
       '<p class="small faint">' + esc(item.importedFrom === "excel" ? "Imported from Excel" : ("Added by " + owner)) + "</p>" +
       (item.history && item.history.length ? historyCard("register", item) : "") +
-      (!editable ? '<p class="small faint">' + esc(t("reg.ownedByOther", { name: owner })) + "</p>" : "");
+      (!editable ? '<p class="small faint">' + esc(global.APP_AR ? "التعديل لمن يسمح له المسؤول فقط." : "Only people allowed by the administrator can edit.") + "</p>" : "");
     var btns = [{ label: t("common.close"), value: false }];
     if (editable) {
       btns = [
@@ -815,6 +817,7 @@
         return '<option value="' + r + '"' + (s.role === r ? " selected" : "") + ">" + r + "</option>";
       }).join("") + "</select>") +
       '<label class="chk"><input type="checkbox" id="s-admin"' + (s.isAdmin ? " checked" : "") + "> " + esc(t("admin.isAdmin")) + "</label>" +
+      '<label class="chk"><input type="checkbox" id="s-reg"' + (s.canRegisters ? " checked" : "") + "> " + (global.APP_AR ? "يمكنه تعديل سجلات SCM و SDA" : "Can edit SCM and SDA registers") + "</label>" +
       '<label class="chk"><input type="checkbox" id="s-active"' + (s.active ? " checked" : "") + "> " + esc(t("admin.active")) + "</label>" +
       '<label class="chk"><input type="checkbox" id="s-hidden"' + (s.hidden ? " checked" : "") + "> " + esc(t("admin.hidden")) + "</label>" +
       (editing && s.hasAccount ? '<button type="button" class="btn sm ghost" id="s-reset" style="margin-top:8px">' + esc(t("admin.resetLogin")) + "</button>" : "");
@@ -834,7 +837,7 @@
             id: editing ? s.id : undefined, name: document.getElementById("s-name").value.trim(),
             jobTitle: document.getElementById("s-job").value.trim(), role: document.getElementById("s-role").value,
             isAdmin: document.getElementById("s-admin").checked, active: document.getElementById("s-active").checked,
-            hidden: document.getElementById("s-hidden").checked
+            hidden: document.getElementById("s-hidden").checked, canRegisters: document.getElementById("s-reg").checked
           };
           if (!rec.name) { UI.toast(t("admin.name"), "err"); return false; }
           UI.busy(true);

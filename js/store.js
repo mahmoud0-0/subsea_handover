@@ -49,7 +49,7 @@
     return {
       id: r.id, employeeId: r.employee_id || "", name: r.name, jobTitle: r.job_title || "",
       department: r.department || "", role: r.role || "engineer", active: r.active !== false,
-      isAdmin: !!r.is_admin, hidden: !!r.hidden, hasAccount: !!r.auth_user_id,
+      isAdmin: !!r.is_admin, canRegisters: !!r.can_edit_registers, hidden: !!r.hidden, hasAccount: !!r.auth_user_id,
       passwordSetAt: r.password_set_at || null, readAllAt: r.read_all_at || null
     };
   }
@@ -282,7 +282,7 @@
   async function saveStaff(s) {
     var row = {
       name: s.name, job_title: s.jobTitle || "", department: s.department || "Subsea Control",
-      role: s.role || "engineer", active: s.active !== false, is_admin: !!s.isAdmin, hidden: !!s.hidden
+      role: s.role || "engineer", active: s.active !== false, is_admin: !!s.isAdmin, can_edit_registers: !!s.canRegisters, hidden: !!s.hidden
     };
     if (s.employeeId) { row.employee_id = s.employeeId; }
     if (s.id) { must(await sb.from("staff").update(row).eq("id", s.id), "save staff"); return s.id; }
