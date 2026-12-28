@@ -10,6 +10,10 @@
   btn.onclick = function () { try { localStorage.setItem("lang", ar ? "en" : "ar"); } catch (e) {} location.reload(); };
   var bell = document.getElementById("bell-btn");
   if (bell) bell.parentNode.insertBefore(btn, bell);
+  var help = document.createElement("a");
+  help.href = "help.html"; help.textContent = "?"; help.title = ar ? "مساعدة" : "Help";
+  help.style.cssText = "flex:none;width:28px;height:28px;line-height:26px;text-align:center;border-radius:50%;border:1px solid currentColor;color:inherit;text-decoration:none;font-weight:700";
+  if (bell) bell.parentNode.insertBefore(help, btn);
   w.APP_AR = ar;
   if (!ar) return;
   var dict = w.I18N.dict, map = {};
